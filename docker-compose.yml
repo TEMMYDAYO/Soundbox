@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+
+  # ── Zookeeper ──────────────────────────────────────────────────────────────
+  # Required by Kafka to manage broker coordination and leader election.
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: soundbox-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+    ports:
+      - "2181:2181"
+
+  # ── Kafka ──────────────────────────────────────────────────────────────────
+  # Payment network publishes account-credit events here.
+  # Your AccountCreditKafkaConsumer reads from this broker.
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: soundbox-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      # Auto-create topics on first use — useful for local dev
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  # ── RabbitMQ ───────────────────────────────────────────────────────────────
+  # Acts as the buffer between Kafka consumer and PayVala caller.
+  # Management UI available at http://localhost:15672 (guest/guest)
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: soundbox-rabbitmq
+    ports:
+      - "5672:5672"    # AMQP — app connection port
+      - "15672:15672"  # Management UI — inspect queues, DLQ, message counts
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest

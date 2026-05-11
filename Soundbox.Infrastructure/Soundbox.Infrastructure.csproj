@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Kafka client for .NET -->
+    <PackageReference Include="Confluent.Kafka" Version="2.3.0" />
+    <!-- RabbitMQ AMQP client -->
+    <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
+    <!-- Hosted service support -->
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="8.0.0" />
+    <!-- HTTP client factory -->
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Soundbox.Domain\Soundbox.Domain.csproj" />
+    <ProjectReference Include="..\Soundbox.App\Soundbox.App.csproj" />
+  </ItemGroup>
+</Project>
